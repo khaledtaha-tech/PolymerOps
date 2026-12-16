@@ -18,15 +18,16 @@ import {
   Sparkles,
   Play,
   Hammer,
+  BookOpen,
 } from 'lucide-react';
 import type { ApplicationItem } from '@/lib/apps-data';
 import type { Locale } from '@/lib/i18n';
-import { PromoVideoModal } from '@/components/promo-video-modal';
+import { PromoVideoModal, type VideoModeTab } from '@/components/promo-video-modal';
 
 export interface ServiceCardProps {
   app: ApplicationItem;
   locale: Locale;
-  onWatchPromo?: (app: ApplicationItem) => void;
+  onWatchPromo?: (app: ApplicationItem, initialTab?: VideoModeTab) => void;
 }
 
 // Icon mapper matching applications catalog
@@ -50,6 +51,7 @@ export function ServiceCard({ app, locale, onWatchPromo }: ServiceCardProps) {
   const IconComponent = ICON_MAP[app.iconName] || Layers;
   const [imgSrc, setImgSrc] = useState(app.image);
   const [isLocalModalOpen, setIsLocalModalOpen] = useState(false);
+  const [localModalTab, setLocalModalTab] = useState<VideoModeTab>('promo');
 
   const title = isRtl ? app.title_ar : app.title_en;
   const description = isRtl ? app.description_ar : app.description_en;
@@ -65,10 +67,11 @@ export function ServiceCard({ app, locale, onWatchPromo }: ServiceCardProps) {
     }
   })();
 
-  const handleWatchPromoClick = () => {
+  const handleWatchVideoClick = (tab: VideoModeTab = 'promo') => {
     if (onWatchPromo) {
-      onWatchPromo(app);
+      onWatchPromo(app, tab);
     } else {
+      setLocalModalTab(tab);
       setIsLocalModalOpen(true);
     }
   };
@@ -167,17 +170,17 @@ export function ServiceCard({ app, locale, onWatchPromo }: ServiceCardProps) {
           </div>
         </div>
 
-        {/* Card Action Footer with Dual Buttons: Watch Promo & Launch App */}
-        <div className="border-t border-slate-100 bg-slate-50/70 p-3 sm:p-4">
-          <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
-            {/* 2. "Watch Promo" Button */}
+        {/* Card Action Footer: Video Modes (Promo / Tutorial) & Launch App */}
+        <div className="border-t border-slate-100 bg-slate-50/70 p-3 sm:p-4 space-y-2">
+          <div className="grid grid-cols-2 gap-2">
+            {/* 1. "Watch Promo" Button (short ~5s ad) */}
             <button
               type="button"
-              onClick={handleWatchPromoClick}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-white px-2.5 py-2.5 text-xs font-bold text-sky-800 shadow-sm transition-all duration-200 hover:border-sky-400 hover:bg-sky-50/80 hover:text-sky-950 hover:shadow active:scale-[0.98] group/promo"
+              onClick={() => handleWatchVideoClick('promo')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-white px-2.5 py-2 text-xs font-bold text-sky-800 shadow-sm transition-all duration-200 hover:border-sky-400 hover:bg-sky-50/80 hover:text-sky-950 hover:shadow active:scale-[0.98] group/promo"
               aria-label={
                 isRtl
-                  ? `مشاهدة الفيديو التعريفي لتطبيق ${title}`
+                  ? `مشاهدة البرومو الإعلاني لتطبيق ${title}`
                   : `Watch promo video for ${title}`
               }
             >
@@ -185,34 +188,53 @@ export function ServiceCard({ app, locale, onWatchPromo }: ServiceCardProps) {
                 <Play className="size-2.5 fill-current ms-0.5" />
               </div>
               <span className="truncate">
-                {isRtl ? 'مشاهدة البرومو' : 'Watch Promo'}
+                {isRtl ? 'البرومو الإعلاني' : 'Promo Video'}
               </span>
             </button>
 
-            {/* Primary Launch Application Button */}
-            <a
-              href={app.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-700 via-sky-800 to-sky-950 px-2.5 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:from-sky-800 hover:to-slate-950 hover:shadow-md active:scale-[0.98] group/btn"
+            {/* 2. "Watch Tutorial" Button (detailed explanation video) */}
+            <button
+              type="button"
+              onClick={() => handleWatchVideoClick('tutorial')}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/60 px-2.5 py-2 text-xs font-bold text-amber-900 shadow-sm transition-all duration-200 hover:border-amber-400 hover:bg-amber-100/80 hover:text-amber-950 hover:shadow active:scale-[0.98] group/tutorial"
               aria-label={
-                isRtl ? `افتح تطبيق ${title}` : `Launch ${title}`
+                isRtl
+                  ? `مشاهدة فيديو الشرح التفصيلي لتطبيق ${title}`
+                  : `Watch full tutorial for ${title}`
               }
             >
+              <div className="flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-200/80 text-amber-800 transition-colors group-hover/tutorial:bg-amber-600 group-hover/tutorial:text-white">
+                <BookOpen className="size-2.5" />
+              </div>
               <span className="truncate">
-                {isRtl ? 'افتح التطبيق' : 'Launch App'}
+                {isRtl ? 'فيديو الشرح' : 'Full Tutorial'}
               </span>
-              <span
-                className={`text-[11px] transition-transform duration-200 ${
-                  isRtl
-                    ? 'group-hover/btn:-translate-x-0.5 group-hover/btn:-translate-y-0.5'
-                    : 'group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5'
-                }`}
-              >
-                {isRtl ? '↖' : '↗'}
-              </span>
-            </a>
+            </button>
           </div>
+
+          {/* Primary Launch Application Button */}
+          <a
+            href={app.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-700 via-sky-800 to-sky-950 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-200 hover:from-sky-800 hover:to-slate-950 hover:shadow-md active:scale-[0.98] group/btn"
+            aria-label={
+              isRtl ? `افتح تطبيق ${title}` : `Launch ${title}`
+            }
+          >
+            <span className="truncate">
+              {isRtl ? 'افتح التطبيق' : 'Launch App'}
+            </span>
+            <span
+              className={`text-[11px] transition-transform duration-200 ${
+                isRtl
+                  ? 'group-hover/btn:-translate-x-0.5 group-hover/btn:-translate-y-0.5'
+                  : 'group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5'
+              }`}
+            >
+              {isRtl ? '↖' : '↗'}
+            </span>
+          </a>
         </div>
       </div>
 
@@ -223,6 +245,7 @@ export function ServiceCard({ app, locale, onWatchPromo }: ServiceCardProps) {
           onClose={() => setIsLocalModalOpen(false)}
           app={app}
           locale={locale}
+          initialTab={localModalTab}
         />
       )}
     </>

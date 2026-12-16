@@ -30,6 +30,10 @@ export interface ApplicationItem {
   image: string;
   isFeatured?: boolean;
   promoVideos?: PromoVideoItem[];
+  // Long-form detailed explanation / tutorial video (e.g. ~16 min walkthrough)
+  tutorialVideoUrl?: string;
+  tutorialEmbedUrl?: string;
+  tutorialDuration?: string;
 }
 
 export const APPLICATIONS_DATA: ApplicationItem[] = [
@@ -151,7 +155,11 @@ export const APPLICATIONS_DATA: ApplicationItem[] = [
     features_ar: ['جداول الورديات المستمرة 24/7', 'توزيع مهارات المشغلين على الخطوط', 'متابعة الحضور وتوزيع الأعباء'],
     tags: ['workforce', 'shifts', 'manpower', 'planning'],
     image: '/apps/manpower.png',
-    isFeatured: false
+    isFeatured: false,
+    // TODO: Add your ~16 min full explanation video link here (or drop pwp.mp4 in public/videos/tutorials/)
+    // tutorialEmbedUrl: 'https://www.youtube-nocookie.com/embed/YOUR_VIDEO_ID',
+    // tutorialVideoUrl: 'https://your-cdn.com/pwp-tutorial.mp4',
+    tutorialDuration: '16:00',
   },
   {
     id: 'equiledger',

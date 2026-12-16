@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { APPLICATIONS_DATA, CATEGORIES, type ApplicationItem } from '@/lib/apps-data';
 import { ServiceCard } from '@/components/service-card';
-import { PromoVideoModal } from '@/components/promo-video-modal';
+import { PromoVideoModal, type VideoModeTab } from '@/components/promo-video-modal';
 import type { Locale } from '@/lib/i18n';
 
 interface ServicesGridProps {
@@ -24,7 +24,16 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedPromoApp, setSelectedPromoApp] = useState<ApplicationItem | null>(null);
+  const [selectedVideoTab, setSelectedVideoTab] = useState<VideoModeTab>('promo');
   const [viewMode, setViewMode] = useState<'grid' | 'slider'>('slider');
+
+  const handleOpenVideoModal = useCallback(
+    (selected: ApplicationItem, initialTab: VideoModeTab = 'promo') => {
+      setSelectedVideoTab(initialTab);
+      setSelectedPromoApp(selected);
+    },
+    []
+  );
 
   // Horizontal Embla Slider for cards on the page
   const [cardsEmblaRef, cardsEmblaApi] = useEmblaCarousel({
@@ -204,7 +213,7 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
                     <ServiceCard
                       app={app}
                       locale={locale}
-                      onWatchPromo={(selected) => setSelectedPromoApp(selected)}
+                      onWatchPromo={handleOpenVideoModal}
                     />
                   </div>
                 ))}
@@ -237,7 +246,7 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
                 key={app.id}
                 app={app}
                 locale={locale}
-                onWatchPromo={(selected) => setSelectedPromoApp(selected)}
+                onWatchPromo={handleOpenVideoModal}
               />
             ))}
           </div>
@@ -271,6 +280,7 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
         app={selectedPromoApp}
         locale={locale}
         allApps={APPLICATIONS_DATA}
+        initialTab={selectedVideoTab}
       />
     </div>
   );
