@@ -12,6 +12,8 @@ import {
   Loader2,
   Calendar,
   ExternalLink,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { SUBSCRIPTION_PLANS } from '@/lib/billing-config';
 import type { Locale } from '@/lib/i18n';
@@ -55,6 +57,7 @@ export function AccountPortal({ locale }: { locale: Locale }) {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
 
@@ -248,14 +251,36 @@ export function AccountPortal({ locale }: { locale: Locale }) {
             <label className="block text-xs font-bold text-slate-700 mb-1">
               {isRtl ? 'كلمة المرور' : 'Password'}
             </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 pe-10 ps-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={
+                  showPassword
+                    ? isRtl
+                      ? 'إخفاء كلمة المرور'
+                      : 'Hide password'
+                    : isRtl
+                      ? 'إظهار كلمة المرور'
+                      : 'Show password'
+                }
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+              >
+                {showPassword ? (
+                  <EyeOff className="size-4" />
+                ) : (
+                  <Eye className="size-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           <button
