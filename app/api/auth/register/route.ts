@@ -50,10 +50,18 @@ export async function POST(req: NextRequest) {
       maxAge: 60 * 60 * 24 * 7,
     });
     return res;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Register error:', error);
+    const errObj = error as { code?: string; message?: string };
+    const code =
+      errObj?.code ||
+      (errObj?.message?.includes('DATABASE_URL')
+        ? 'DB_NOT_CONFIGURED'
+        : errObj?.message?.includes('SESSION_SECRET')
+          ? 'SESSION_SECRET_INVALID'
+          : 'SERVER_ERROR');
     return NextResponse.json(
-      { error: 'Unable to create account' },
+      { error: `Unable to create account (${code})` },
       { status: 500 }
     );
   }

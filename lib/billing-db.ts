@@ -34,48 +34,64 @@ export interface SubscriptionRecord {
 
 let schemaInitialized = false;
 
+let schemaPromise: Promise<void> | null = null;
+
 export async function ensureBillingSchema(): Promise<void> {
-  if (schemaInitialized || !process.env.DATABASE_URL) return;
+  if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL is not configured');
+  }
+  if (schemaInitialized) return;
+  if (schemaPromise) return schemaPromise;
 
-  const pool = database();
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS customers (
-      id bigserial PRIMARY KEY,
-      email text UNIQUE NOT NULL,
-      name text NOT NULL DEFAULT '',
-      company text NOT NULL DEFAULT '',
-      password_hash text NOT NULL,
-      paddle_customer_id text UNIQUE,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS subscriptions (
-      id bigserial PRIMARY KEY,
-      customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
-      paddle_subscription_id text UNIQUE NOT NULL,
-      paddle_customer_id text NOT NULL,
-      paddle_price_id text NOT NULL,
-      plan_id text NOT NULL CHECK (plan_id IN ('starter','pro','plant')),
-      billing_interval text NOT NULL CHECK (billing_interval IN ('month','year')),
-      status text NOT NULL,
-      current_period_start timestamptz,
-      current_period_end timestamptz,
-      cancel_at_period_end boolean NOT NULL DEFAULT false,
-      canceled_at timestamptz,
-      management_urls jsonb NOT NULL DEFAULT '{}'::jsonb,
-      created_at timestamptz NOT NULL DEFAULT now(),
-      updated_at timestamptz NOT NULL DEFAULT now()
-    );
-    CREATE TABLE IF NOT EXISTS paddle_webhook_events (
-      event_id text PRIMARY KEY,
-      event_type text NOT NULL,
-      occurred_at timestamptz NOT NULL,
-      payload jsonb NOT NULL,
-      processed_at timestamptz NOT NULL DEFAULT now()
-    );
-  `);
+  schemaPromise = (async () => {
+    const pool = database();
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS customers (
+        id bigserial PRIMARY KEY,
+        email text UNIQUE NOT NULL,
+        name text NOT NULL DEFAULT '',
+        company text NOT NULL DEFAULT '',
+        password_hash text NOT NULL,
+        paddle_customer_id text UNIQUE,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS subscriptions (
+        id bigserial PRIMARY KEY,
+        customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        paddle_subscription_id text UNIQUE NOT NULL,
+        paddle_customer_id text NOT NULL,
+        paddle_price_id text NOT NULL,
+        plan_id text NOT NULL CHECK (plan_id IN ('starter','pro','plant')),
+        billing_interval text NOT NULL CHECK (billing_interval IN ('month','year')),
+        status text NOT NULL,
+        current_period_start timestamptz,
+        current_period_end timestamptz,
+        cancel_at_period_end boolean NOT NULL DEFAULT false,
+        canceled_at timestamptz,
+        management_urls jsonb NOT NULL DEFAULT '{}'::jsonb,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now()
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS paddle_webhook_events (
+        event_id text PRIMARY KEY,
+        event_type text NOT NULL,
+        occurred_at timestamptz NOT NULL,
+        payload jsonb NOT NULL,
+        processed_at timestamptz NOT NULL DEFAULT now()
+      )
+    `);
+    schemaInitialized = true;
+  })().catch((err) => {
+    schemaPromise = null;
+    throw err;
+  });
 
-  schemaInitialized = true;
+  return schemaPromise;
 }
 
 export async function findCustomerByEmail(
