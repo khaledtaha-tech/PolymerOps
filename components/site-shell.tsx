@@ -100,6 +100,14 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
             <span>{locale === 'ar' ? 'English' : 'عربي'}</span>
           </Link>
 
+          {/* Customer Account Portal */}
+          <Link
+            href={`/${locale}/account`}
+            className="hidden sm:inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 hover:border-sky-300 hover:text-sky-700"
+          >
+            {t.account}
+          </Link>
+
           {/* Primary Request CTA */}
           <Link
             className="btn-primary text-xs sm:text-sm font-bold shadow-sm"
@@ -304,6 +312,11 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
             {isRtl ? 'التواصل والخصوصية' : 'Engagement'}
           </h4>
           <ul className="space-y-2 text-xs sm:text-sm">
+            <li>
+              <Link href={`/${locale}/account`} className="hover:text-white transition">
+                {t.account}
+              </Link>
+            </li>
             <li>
               <Link href={`/${locale}/request`} className="hover:text-white transition">
                 {t.request}

@@ -1,21 +1,176 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, ShieldCheck, Sparkles, Calendar, RefreshCw } from 'lucide-react';
+import Script from 'next/script';
+import { useRouter } from 'next/navigation';
+import {
+  CheckCircle2,
+  ShieldCheck,
+  Sparkles,
+  Calendar,
+  RefreshCw,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import {
   BILLING_LEGAL_INFO,
   SUBSCRIPTION_PLANS,
   type BillingInterval,
+  type SubscriptionPlan,
 } from '@/lib/billing-config';
 import type { Locale } from '@/lib/i18n';
 
+declare global {
+  interface Window {
+    Paddle?: {
+      Environment: {
+        set: (env: 'sandbox' | 'production') => void;
+      };
+      Initialize: (options: {
+        token: string;
+        eventCallback?: (event: {
+          name?: string;
+          data?: { transaction_id?: string };
+        }) => void;
+      }) => void;
+      Checkout: {
+        open: (options: {
+          items: Array<{ priceId: string; quantity: number }>;
+          customer?: { email: string };
+          customData?: Record<string, string>;
+          settings?: {
+            locale?: string;
+            displayMode?: 'overlay' | 'inline';
+            theme?: 'light' | 'dark';
+          };
+        }) => void;
+      };
+    };
+  }
+}
+
+interface ActiveCustomer {
+  id: number;
+  email: string;
+  name: string;
+}
+
 export function PricingPlans({ locale }: { locale: Locale }) {
   const isRtl = locale === 'ar';
+  const router = useRouter();
   const [interval, setInterval] = useState<BillingInterval>('month');
+  const [customer, setCustomer] = useState<ActiveCustomer | null>(null);
+  const [paddleReady, setPaddleReady] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
+  const [checkingOutPlan, setCheckingOutPlan] = useState<string | null>(null);
+
+  const clientToken = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '';
+  const paddleEnv =
+    process.env.NEXT_PUBLIC_PADDLE_ENV === 'production'
+      ? 'production'
+      : 'sandbox';
+
+  useEffect(() => {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => setCustomer(data.customer ?? null))
+      .catch(() => setCustomer(null));
+  }, []);
+
+  const initPaddle = () => {
+    if (!window.Paddle || !clientToken || paddleReady) return;
+    if (paddleEnv === 'sandbox') {
+      window.Paddle.Environment.set('sandbox');
+    }
+    window.Paddle.Initialize({
+      token: clientToken,
+      eventCallback: async (event) => {
+        if (
+          event?.name === 'checkout.completed' &&
+          event.data?.transaction_id
+        ) {
+          try {
+            await fetch('/api/billing/verify-transaction', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                transactionId: event.data.transaction_id,
+              }),
+            });
+          } finally {
+            router.push(`/${locale}/account`);
+          }
+        }
+      },
+    });
+    setPaddleReady(true);
+  };
+
+  useEffect(() => {
+    if (window.Paddle && clientToken && !paddleReady) {
+      initPaddle();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientToken]);
+
+  const handleSubscribe = (plan: SubscriptionPlan) => {
+    setStatusMessage('');
+
+    if (!customer) {
+      router.push(`/${locale}/account?next=pricing`);
+      return;
+    }
+
+    const priceId =
+      interval === 'month'
+        ? plan.paddleMonthlyPriceId
+        : plan.paddleAnnualPriceId;
+
+    if (!clientToken || !priceId || !window.Paddle) {
+      setStatusMessage(
+        isRtl
+          ? 'بيئة Paddle Sandbox قيد التجهيز: يرجى إضافة مفاتيح Sandbox ومعرفات الأسعار (Price IDs) في ملف البيئة .env لتفعيل نافذة الدفع.'
+          : 'Paddle Sandbox checkout is waiting for Sandbox client token and Price IDs in .env.'
+      );
+      return;
+    }
+
+    setCheckingOutPlan(plan.id);
+    try {
+      if (!paddleReady) {
+        initPaddle();
+      }
+      window.Paddle.Checkout.open({
+        items: [{ priceId, quantity: 1 }],
+        customer: { email: customer.email },
+        customData: {
+          customer_id: String(customer.id),
+          customer_email: customer.email,
+          plan_id: plan.id,
+          interval,
+        },
+        settings: {
+          locale: isRtl ? 'ar' : 'en',
+          displayMode: 'overlay',
+          theme: 'light',
+        },
+      });
+    } finally {
+      setCheckingOutPlan(null);
+    }
+  };
 
   return (
     <div className="space-y-12">
+      {clientToken && (
+        <Script
+          src="https://cdn.paddle.com/paddle/v2/paddle.js"
+          strategy="afterInteractive"
+          onLoad={initPaddle}
+        />
+      )}
+
       {/* Billing Interval Toggle */}
       <div className="flex flex-col items-center gap-4">
         <div className="inline-flex items-center rounded-2xl border border-slate-200 bg-slate-100 p-1.5 shadow-inner">
@@ -57,7 +212,32 @@ export function PricingPlans({ locale }: { locale: Locale }) {
             ? 'جميع الباقات تمنح وصولاً رقمياً فورياً إلى برامج SaaS عبر المتصفح. الأسعار بالدولار الأمريكي وقد تُضاف ضريبة القيمة المضافة حسب بلد المشتري عند الدفع عبر Paddle.'
             : 'All plans provide instant digital SaaS access via browser. Prices are listed in USD; applicable local VAT/sales tax is calculated at checkout by Paddle.'}
         </p>
+
+        {paddleEnv === 'sandbox' && (
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900">
+            {isRtl
+              ? 'وضع الاختبار (Paddle Sandbox Mode)'
+              : 'Test Mode (Paddle Sandbox)'}
+          </span>
+        )}
       </div>
+
+      {statusMessage && (
+        <div className="mx-auto max-w-2xl flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950">
+          <AlertCircle className="size-4 shrink-0 mt-0.5 text-amber-700" />
+          <div className="space-y-1">
+            <p className="font-semibold">{statusMessage}</p>
+            <Link
+              href={`/${locale}/request?type=software`}
+              className="inline-block text-xs font-bold text-sky-800 underline"
+            >
+              {isRtl
+                ? 'أو أرسل طلب ترخيص مباشر عبر النموذج'
+                : 'Or submit a direct license request'}
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Plans Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
@@ -121,16 +301,29 @@ export function PricingPlans({ locale }: { locale: Locale }) {
               </div>
 
               <div className="mt-8 space-y-3">
-                <Link
-                  href={`/${locale}/request?type=software&plan=${plan.id}&interval=${interval}`}
-                  className={`flex w-full items-center justify-center rounded-xl px-4 py-3 text-sm font-bold transition ${
+                <button
+                  type="button"
+                  disabled={checkingOutPlan === plan.id}
+                  onClick={() => handleSubscribe(plan)}
+                  className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:opacity-60 ${
                     plan.isPopular
                       ? 'bg-gradient-to-r from-sky-700 to-sky-900 text-white shadow-md hover:from-sky-800 hover:to-slate-950'
                       : 'border border-sky-200 bg-sky-50 text-sky-900 hover:bg-sky-100'
                   }`}
                 >
-                  {isRtl ? 'اشترك في هذه الباقة' : 'Subscribe to Plan'}
-                </Link>
+                  {checkingOutPlan === plan.id && (
+                    <Loader2 className="size-4 animate-spin" />
+                  )}
+                  <span>
+                    {customer
+                      ? isRtl
+                        ? 'اشترك الآن عبر Paddle'
+                        : 'Subscribe with Paddle'
+                      : isRtl
+                        ? 'سجل الدخول للاشتراك'
+                        : 'Sign In to Subscribe'}
+                  </span>
+                </button>
                 <p className="text-center text-[11px] text-slate-500">
                   {interval === 'month'
                     ? isRtl
@@ -156,8 +349,8 @@ export function PricingPlans({ locale }: { locale: Locale }) {
             </h3>
             <p className="leading-relaxed text-slate-600">
               {isRtl
-                ? 'تتجدد الاشتراكات تلقائياً حسب الدورة المختارة (شهرية أو سنوية) ويمكن إلغاء التجديد التلقائي في أي وقت قبل موعد الفوترة القادم.'
-                : 'Subscriptions renew automatically per your selected billing cycle (monthly or annual) and can be cancelled anytime before the next billing date.'}
+                ? 'تتجدد الاشتراكات تلقائياً حسب الدورة المختارة (شهرية أو سنوية) ويمكن إلغاء التجديد التلقائي في أي وقت من صفحة حسابك.'
+                : 'Subscriptions renew automatically per your selected billing cycle (monthly or annual) and can be cancelled anytime from your account.'}
             </p>
           </div>
         </div>
