@@ -20,6 +20,7 @@ import { copy, type Locale } from '@/lib/i18n';
 const navLinks = [
   ['services', 'services'],
   ['software', 'software'],
+  ['pricing', 'pricing'],
   ['consulting', 'consulting'],
   ['materials', 'materials'],
   ['talent', 'talent'],
@@ -323,6 +324,11 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
                 {t.terms}
               </Link>
             </li>
+            <li>
+              <Link href={`/${locale}/refund`} className="hover:text-white transition">
+                {t.refund}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
@@ -349,6 +355,10 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
           <span>•</span>
           <Link href={`/${locale}/terms`} className="text-slate-400 hover:text-slate-200">
             {t.terms}
+          </Link>
+          <span>•</span>
+          <Link href={`/${locale}/refund`} className="text-slate-400 hover:text-slate-200">
+            {t.refund}
           </Link>
         </div>
       </div>

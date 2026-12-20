@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.SITE_URL || 'https://polymerops.com';
-  const routes = ['', 'services', 'consulting', 'software', 'materials', 'talent', 'insights', 'request', 'privacy', 'terms'];
+  const routes = ['', 'services', 'consulting', 'software', 'pricing', 'materials', 'talent', 'insights', 'request', 'privacy', 'terms', 'refund'];
   const list: MetadataRoute.Sitemap = [];
 
   for (const locale of ['ar', 'en']) {
