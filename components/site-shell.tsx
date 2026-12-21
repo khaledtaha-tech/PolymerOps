@@ -47,11 +47,11 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
           <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-700 via-sky-600 to-amber-500 text-white shadow-md shadow-sky-600/20 font-black text-xl">
             P
           </div>
-          <div className="flex flex-col">
-            <span className="text-lg font-black tracking-tight text-slate-900 leading-tight">
+          <div className="flex flex-col min-w-0">
+            <span className="text-base sm:text-lg font-black tracking-tight text-slate-900 leading-tight whitespace-nowrap">
               {brand}
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 truncate">
               {isRtl ? 'المنظومة الصناعية الموحدة' : 'Industrial Ops Platform'}
             </span>
           </div>
@@ -111,14 +111,16 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
             {t.account}
           </Link>
 
-          {/* Primary Request CTA (hidden on very small mobile because bottom app bar has Request) */}
-          <Link
-            className="hidden sm:inline-flex btn-primary text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
-            href={`/${locale}/request`}
-          >
-            <span>{t.request}</span>
-            <span>{isRtl ? '↖' : '↗'}</span>
-          </Link>
+          {/* Primary Request CTA (desktop only; mobile uses the bottom app bar) */}
+          <div className="hidden lg:block">
+            <Link
+              className="btn-primary text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
+              href={`/${locale}/request`}
+            >
+              <span>{t.request}</span>
+              <span>{isRtl ? '↖' : '↗'}</span>
+            </Link>
+          </div>
 
           {/* Mobile Menu Hamburger */}
           <button
