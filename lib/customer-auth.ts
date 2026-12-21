@@ -29,8 +29,15 @@ export function verifyCustomerPassword(
   return timingSafeEqual(Buffer.from(hash, 'hex'), actual);
 }
 
-export async function signCustomerSession(customerId: number): Promise<string> {
-  return new SignJWT({ role: 'customer', sub: String(customerId) })
+export async function signCustomerSession(
+  customerId: number,
+  sessionVersion = 1
+): Promise<string> {
+  return new SignJWT({
+    role: 'customer',
+    sub: String(customerId),
+    ver: sessionVersion,
+  })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
@@ -45,7 +52,16 @@ export async function getCurrentCustomer(): Promise<CustomerRecord | null> {
     if (payload.role !== 'customer' || !payload.sub) return null;
     const id = Number(payload.sub);
     if (!Number.isFinite(id)) return null;
-    return await findCustomerById(id);
+
+    const customer = await findCustomerById(id);
+    if (!customer || customer.status !== 'active') return null;
+
+    const tokenVer = Number(payload.ver ?? 1);
+    if (tokenVer !== Number(customer.session_version ?? 1)) {
+      return null;
+    }
+
+    return customer;
   } catch {
     return null;
   }

@@ -40,7 +40,10 @@ export async function POST(req: NextRequest) {
       passwordHash: hashCustomerPassword(parsed.data.password),
     });
 
-    const token = await signCustomerSession(customer.id);
+    const token = await signCustomerSession(
+      customer.id,
+      customer.session_version ?? 1
+    );
     const res = NextResponse.json({ customer }, { status: 201 });
     res.cookies.set(CUSTOMER_SESSION_COOKIE, token, {
       httpOnly: true,

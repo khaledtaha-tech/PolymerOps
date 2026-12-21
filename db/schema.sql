@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS customers (
  company text NOT NULL DEFAULT '',
  password_hash text NOT NULL,
  paddle_customer_id text UNIQUE,
+ status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned')),
+ session_version integer NOT NULL DEFAULT 1,
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now()
 );

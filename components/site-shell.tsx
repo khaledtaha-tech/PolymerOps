@@ -14,6 +14,9 @@ import {
   Activity,
   Send,
   ExternalLink,
+  Home,
+  CreditCard,
+  User,
 } from 'lucide-react';
 import { copy, type Locale } from '@/lib/i18n';
 
@@ -35,7 +38,7 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-xs">
-      <div className="shell flex min-h-20 items-center justify-between gap-4">
+      <div className="shell flex min-h-16 lg:min-h-20 items-center justify-between gap-3">
         {/* Brand Logo */}
         <Link
           href={`/${locale}`}
@@ -108,9 +111,9 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
             {t.account}
           </Link>
 
-          {/* Primary Request CTA */}
+          {/* Primary Request CTA (hidden on very small mobile because bottom app bar has Request) */}
           <Link
-            className="btn-primary text-xs sm:text-sm font-bold shadow-sm"
+            className="hidden sm:inline-flex btn-primary text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"
             href={`/${locale}/request`}
           >
             <span>{t.request}</span>
@@ -151,6 +154,14 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
               );
             })}
             <div className="pt-2 border-t border-slate-100 mt-2 flex flex-col gap-2">
+              <Link
+                href={`/${locale}/account`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between rounded-lg bg-sky-50 px-4 py-2.5 text-xs font-bold text-sky-800"
+              >
+                <span>{t.account}</span>
+                <User className="size-3.5" />
+              </Link>
               <a
                 href="https://master.polymerops.com/"
                 target="_blank"
@@ -376,6 +387,78 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+export function MobileBottomNav({ locale }: { locale: Locale }) {
+  const pathname = usePathname();
+  const isRtl = locale === 'ar';
+
+  const items = [
+    {
+      href: `/${locale}`,
+      label: isRtl ? 'الرئيسية' : 'Home',
+      icon: Home,
+      exact: true,
+    },
+    {
+      href: `/${locale}/software`,
+      label: isRtl ? 'البرامج' : 'Apps',
+      icon: Layers,
+    },
+    {
+      href: `/${locale}/pricing`,
+      label: isRtl ? 'الأسعار' : 'Pricing',
+      icon: CreditCard,
+    },
+    {
+      href: `/${locale}/account`,
+      label: isRtl ? 'حسابي' : 'Account',
+      icon: User,
+    },
+    {
+      href: `/${locale}/request`,
+      label: isRtl ? 'طلب' : 'Request',
+      icon: Send,
+    },
+  ];
+
+  return (
+    <nav
+      aria-label="Mobile app navigation"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg shadow-[0_-4px_20px_rgba(15,23,42,0.06)] lg:hidden pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="grid grid-cols-5 h-16 max-w-lg mx-auto px-1">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname?.startsWith(`${item.href}/`);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl my-1 transition-all active:scale-95 ${
+                isActive
+                  ? 'text-sky-700 font-bold'
+                  : 'text-slate-500 hover:text-slate-900 font-medium'
+              }`}
+            >
+              <div
+                className={`flex items-center justify-center rounded-full px-3 py-1 transition-colors ${
+                  isActive ? 'bg-sky-100 text-sky-700' : ''
+                }`}
+              >
+                <Icon className="size-4.5" />
+              </div>
+              <span className="text-[10px] leading-tight truncate max-w-full px-1">
+                {item.label}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 

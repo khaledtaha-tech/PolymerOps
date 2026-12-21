@@ -7,6 +7,8 @@ export interface CustomerRecord {
   name: string;
   company: string;
   paddle_customer_id: string | null;
+  status: 'active' | 'banned';
+  session_version: number;
   created_at: string;
   updated_at: string;
 }
@@ -53,9 +55,19 @@ export async function ensureBillingSchema(): Promise<void> {
         company text NOT NULL DEFAULT '',
         password_hash text NOT NULL,
         paddle_customer_id text UNIQUE,
+        status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned')),
+        session_version integer NOT NULL DEFAULT 1,
         created_at timestamptz NOT NULL DEFAULT now(),
         updated_at timestamptz NOT NULL DEFAULT now()
       )
+    `);
+    await pool.query(`
+      ALTER TABLE customers
+      ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','banned'))
+    `);
+    await pool.query(`
+      ALTER TABLE customers
+      ADD COLUMN IF NOT EXISTS session_version integer NOT NULL DEFAULT 1
     `);
     await pool.query(`
       CREATE TABLE IF NOT EXISTS subscriptions (
@@ -110,7 +122,7 @@ export async function findCustomerById(
 ): Promise<CustomerRecord | null> {
   await ensureBillingSchema();
   const res = await database().query<CustomerRecord>(
-    'SELECT id, email, name, company, paddle_customer_id, created_at, updated_at FROM customers WHERE id = $1 LIMIT 1',
+    'SELECT id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at FROM customers WHERE id = $1 LIMIT 1',
     [id]
   );
   return res.rows[0] ?? null;
@@ -121,7 +133,7 @@ export async function findCustomerByPaddleId(
 ): Promise<CustomerRecord | null> {
   await ensureBillingSchema();
   const res = await database().query<CustomerRecord>(
-    'SELECT id, email, name, company, paddle_customer_id, created_at, updated_at FROM customers WHERE paddle_customer_id = $1 LIMIT 1',
+    'SELECT id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at FROM customers WHERE paddle_customer_id = $1 LIMIT 1',
     [paddleCustomerId]
   );
   return res.rows[0] ?? null;
@@ -137,7 +149,7 @@ export async function createCustomer(input: {
   const res = await database().query<CustomerRecord>(
     `INSERT INTO customers (email, name, company, password_hash)
      VALUES (lower($1), $2, $3, $4)
-     RETURNING id, email, name, company, paddle_customer_id, created_at, updated_at`,
+     RETURNING id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at`,
     [input.email.trim(), input.name.trim(), input.company.trim(), input.passwordHash]
   );
   return res.rows[0];
@@ -242,5 +254,95 @@ export async function recordWebhookEventIfNew(input: {
      RETURNING event_id`,
     [input.eventId, input.eventType, input.occurredAt, JSON.stringify(input.payload)]
   );
+  return (res.rowCount ?? 0) > 0;
+}
+
+export interface AdminUserRow {
+  id: number;
+  email: string;
+  name: string;
+  company: string;
+  paddle_customer_id: string | null;
+  status: 'active' | 'banned';
+  session_version: number;
+  created_at: string;
+  updated_at: string;
+  subscription_plan: string | null;
+  subscription_interval: string | null;
+  subscription_status: string | null;
+  subscription_period_end: string | null;
+  cancel_at_period_end: boolean | null;
+}
+
+export async function listCustomersWithSubscriptions(): Promise<AdminUserRow[]> {
+  await ensureBillingSchema();
+  const res = await database().query<AdminUserRow>(`
+    SELECT
+      c.id,
+      c.email,
+      c.name,
+      c.company,
+      c.paddle_customer_id,
+      c.status,
+      c.session_version,
+      c.created_at,
+      c.updated_at,
+      s.plan_id AS subscription_plan,
+      s.billing_interval AS subscription_interval,
+      s.status AS subscription_status,
+      s.current_period_end AS subscription_period_end,
+      s.cancel_at_period_end
+    FROM customers c
+    LEFT JOIN LATERAL (
+      SELECT plan_id, billing_interval, status, current_period_end, cancel_at_period_end
+      FROM subscriptions
+      WHERE customer_id = c.id
+      ORDER BY
+        CASE WHEN status IN ('active','trialing','past_due') THEN 0 ELSE 1 END,
+        updated_at DESC
+      LIMIT 1
+    ) s ON true
+    ORDER BY c.created_at DESC
+  `);
+  return res.rows;
+}
+
+export async function updateCustomerAccess(
+  customerId: number,
+  action: 'ban' | 'kick' | 'allow'
+): Promise<CustomerRecord | null> {
+  await ensureBillingSchema();
+  let query = '';
+  if (action === 'ban') {
+    query = `
+      UPDATE customers
+      SET status = 'banned', session_version = session_version + 1, updated_at = now()
+      WHERE id = $1
+      RETURNING id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at
+    `;
+  } else if (action === 'kick') {
+    query = `
+      UPDATE customers
+      SET session_version = session_version + 1, updated_at = now()
+      WHERE id = $1
+      RETURNING id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at
+    `;
+  } else {
+    query = `
+      UPDATE customers
+      SET status = 'active', updated_at = now()
+      WHERE id = $1
+      RETURNING id, email, name, company, paddle_customer_id, status, session_version, created_at, updated_at
+    `;
+  }
+  const res = await database().query<CustomerRecord>(query, [customerId]);
+  return res.rows[0] ?? null;
+}
+
+export async function deleteCustomerById(customerId: number): Promise<boolean> {
+  await ensureBillingSchema();
+  const res = await database().query('DELETE FROM customers WHERE id = $1', [
+    customerId,
+  ]);
   return (res.rowCount ?? 0) > 0;
 }

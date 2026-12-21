@@ -37,8 +37,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (customer.status === 'banned') {
+      return NextResponse.json(
+        { error: 'This account has been suspended. Please contact support.' },
+        { status: 403 }
+      );
+    }
+
     const subscription = await getLatestSubscriptionForCustomer(customer.id);
-    const token = await signCustomerSession(customer.id);
+    const token = await signCustomerSession(
+      customer.id,
+      customer.session_version ?? 1
+    );
 
     const res = NextResponse.json({
       customer: {
