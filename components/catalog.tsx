@@ -179,25 +179,6 @@ export async function Detail({
               <span>{isRtl ? '↖' : '↗'}</span>
             </Link>
           </div>
-
-          {/* Quick link to Master Vault */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-600">
-            <p className="font-bold text-slate-900 mb-1">PolymerOps Master Vault</p>
-            <p className="mb-3 text-[11px] text-slate-500">
-              {isRtl
-                ? 'استكشف بيئة التطبيقات السحابية الموحدة ومستودعات الأنظمة.'
-                : 'Explore the centralized DevOps hub and application repos.'}
-            </p>
-            <a
-              href="https://master.polymerops.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-sky-700 hover:underline"
-            >
-              <span>{isRtl ? 'فتح المنصة' : 'Open Vault'}</span>
-              <span>↗</span>
-            </a>
-          </div>
         </aside>
       </article>
     </>

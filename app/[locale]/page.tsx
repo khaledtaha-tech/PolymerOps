@@ -62,19 +62,6 @@ export default async function Home({
                 : 'Production-ready engineering calculators, cloud analytics, and management tools built specifically for plastics processing and extrusion plants.'}
             </p>
           </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href="https://master.polymerops.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-slate-800 transition"
-            >
-              <ShieldCheck className="size-4 text-emerald-400" />
-              <span>{isRtl ? 'المستودع الرئيسي (Master Vault)' : 'PolymerOps Master Vault'}</span>
-              <span>{isRtl ? '↖' : '↗'}</span>
-            </a>
-          </div>
         </div>
 
         {/* Responsive Grid with Filter & Search */}
@@ -139,58 +126,45 @@ export default async function Home({
         </div>
       </section>
 
-      {/* 4. PolymerOps Master Vault Infrastructure Callout */}
+      {/* 4. Smart Vault Security Callout */}
       <section className="bg-slate-950 py-16 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:28px_28px] opacity-10 pointer-events-none" />
         <div className="shell relative z-10 flex flex-col lg:flex-row items-center justify-between gap-10">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-bold text-emerald-400 backdrop-blur-md mb-4">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{isRtl ? 'البنية التقنية الموحدة' : 'Unified DevOps Hub'}</span>
+              <span>{isRtl ? 'أمان المنظومة الصناعية' : 'Industrial Security Engine'}</span>
             </div>
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
               {isRtl
-                ? 'إدارة متكاملة لمستودعات الأكواد وبيانات الاعتماد'
-                : 'Centralized Repository Reconnaissance & Secret Vault'}
+                ? 'إدارة آمنة لكلمات المرور وبيانات الاعتماد للمصانع'
+                : 'Encrypted Credential Security for Industrial Operations'}
             </h3>
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
               {isRtl
-                ? 'منصة PolymerOps Master Vault توفر مراقبة لحظية لمستودعات ومصادر الأنظمة الصناعية، مع تشفير AES-256-GCM لإدارة مفاتيح التشغيل وقواعد بيانات المصانع.'
-                : 'PolymerOps Master Vault coordinates GitHub repository reconnaissance, automated status telemetry, and AES-256-GCM encrypted secrets across plant systems.'}
+                ? 'محرك Smart Vault يوفر حماية متقدمة لكلمات المرور ومفاتيح الربط البرمجي وقواعد بيانات المصانع بتشفير AES-256.'
+                : 'Smart Vault Manager provides zero-knowledge AES-256 encrypted secrets and credential storage for plant databases and operator access.'}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs font-medium text-slate-400">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="size-4 text-emerald-400" />
-                {isRtl ? 'تشفير AES-256-GCM' : 'AES-256-GCM Security'}
+                {isRtl ? 'تشفير AES-256' : 'AES-256 Security'}
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="size-4 text-emerald-400" />
-                {isRtl ? '12 نطاقاً وتطبيقاً نشطاً' : '12 Active Production Nodes'}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-emerald-400" />
-                {isRtl ? 'مزامنة مستمرة للأكواد' : 'Continuous GitHub Recon'}
+                {isRtl ? '11 نظاماً وتطبيقاً نشطاً' : '11 Active Production Apps'}
               </span>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
             <a
-              href="https://master.polymerops.com/"
+              href="https://pass.polymerops.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-accent text-sm font-bold shadow-lg"
             >
-              <span>{isRtl ? 'دخول Master Vault' : 'Open Master Vault'}</span>
-              <span>{isRtl ? '↖' : '↗'}</span>
-            </a>
-            <a
-              href="https://pass.polymerops.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline-white text-sm"
-            >
-              <span>{isRtl ? 'مدير كلمات السر' : 'Smart Vault'}</span>
+              <span>{isRtl ? 'دخول مدير كلمات السر' : 'Open Smart Vault'}</span>
               <span>{isRtl ? '↖' : '↗'}</span>
             </a>
           </div>

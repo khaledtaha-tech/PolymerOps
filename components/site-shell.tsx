@@ -80,19 +80,6 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
 
         {/* Right Actions: Lang Switcher & CTA */}
         <div className="flex items-center gap-3">
-          {/* Master Vault Live Indicator */}
-          <a
-            href="https://master.polymerops.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="PolymerOps Master Vault"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 transition"
-          >
-            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Master Vault</span>
-            <ArrowUpRight className="size-3 text-slate-400" />
-          </a>
-
           {/* Language Switch */}
           <Link
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 hover:border-slate-300"
@@ -164,18 +151,6 @@ export function Header({ locale, brand }: { locale: Locale; brand: string }) {
                 <span>{t.account}</span>
                 <User className="size-3.5" />
               </Link>
-              <a
-                href="https://master.polymerops.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-700"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-                  PolymerOps Master Vault
-                </span>
-                <ArrowUpRight className="size-3.5 text-slate-400" />
-              </a>
             </div>
           </nav>
         </div>
@@ -231,7 +206,7 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
           <div className="flex items-center gap-2 pt-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950/80 border border-emerald-800 px-3 py-1 text-[11px] font-bold text-emerald-300">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
-              12 Live Systems Online
+              11 Live Systems Online
             </span>
           </div>
         </div>
@@ -284,17 +259,6 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
               >
                 <span>Compounding Control</span>
                 <span className="text-slate-500 text-xs">↗</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://master.polymerops.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white transition flex items-center gap-1 text-cyan-300 font-semibold"
-              >
-                <span>PolymerOps Master Vault</span>
-                <span className="text-cyan-400 text-xs">↗</span>
               </a>
             </li>
           </ul>
@@ -366,15 +330,6 @@ export function Footer({ locale, brand }: { locale: Locale; brand: string }) {
           {isRtl ? 'جميع الحقوق محفوظة.' : 'All rights reserved.'}
         </div>
         <div className="flex items-center gap-4">
-          <a
-            href="https://master.polymerops.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-slate-400 hover:text-slate-200 transition"
-          >
-            PolymerOps DevOps Hub
-          </a>
-          <span>•</span>
           <Link href={`/${locale}/privacy`} className="text-slate-400 hover:text-slate-200">
             {t.privacy}
           </Link>

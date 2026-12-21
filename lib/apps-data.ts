@@ -202,26 +202,6 @@ export const APPLICATIONS_DATA: ApplicationItem[] = [
     isFeatured: false
   },
   {
-    id: 'master',
-    slug: 'polymerops-master-vault',
-    name: 'PolymerOps Master Vault',
-    title_en: 'PolymerOps Master Vault & DevOps Hub',
-    title_ar: 'منصة ديف أوبس والمستودعات الفنية',
-    description_en: 'Industrial software orchestrator and DevOps hub: GitHub repository reconnaissance, operational AST telemetry, AES-256 encrypted credential management, and multi-app synergy.',
-    description_ar: 'منصة DevOps الموحدة لإدارة البنية التقنية لمصانع البلاستيك: استطلاع المستودعات البرمجية، تشفير AES-256-GCM لإدارة بيانات الاعتماد، والربط الذكي بين التطبيقات.',
-    category_en: 'Security & Infrastructure',
-    category_ar: 'أمان وبنية سحابية',
-    url: 'https://master.polymerops.com/',
-    iconName: 'Server',
-    badge_en: 'DevOps & Vault',
-    badge_ar: 'عمليات سحابية وأمان',
-    features_en: ['GitHub Telemetry & Inspection', 'AES-256 Encrypted Credential Vault', 'Cross-Domain Application Synergy'],
-    features_ar: ['مراقبة مستودعات الأكواد والأنظمة', 'خزينة مشفرة بمعيار AES-256', 'ربط تكاملي بين تطبيقات المنظومة'],
-    tags: ['devops', 'vault', 'security', 'github'],
-    image: '/apps/master-vault.png',
-    isFeatured: true
-  },
-  {
     id: 'pass',
     slug: 'smart-vault-manager',
     name: 'Smart Vault Manager',
