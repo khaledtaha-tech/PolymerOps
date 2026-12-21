@@ -9,6 +9,7 @@ import {
   signCustomerSession,
   verifyCustomerPassword,
 } from '@/lib/customer-auth';
+import { signSession, verifyPassword } from '@/lib/auth';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -26,10 +27,34 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const customer = await findCustomerByEmail(parsed.data.email);
+    const { email, password } = parsed.data;
+
+    // Allow Admin login directly from the unified /account login route
+    if (
+      process.env.ADMIN_EMAIL &&
+      email.trim().toLowerCase() === process.env.ADMIN_EMAIL.trim().toLowerCase() &&
+      verifyPassword(password)
+    ) {
+      const adminToken = await signSession();
+      const res = NextResponse.json({
+        ok: true,
+        isAdmin: true,
+        redirectTo: '/admin/users',
+      });
+      res.cookies.set('po_session', adminToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 43200,
+      });
+      return res;
+    }
+
+    const customer = await findCustomerByEmail(email);
     if (
       !customer ||
-      !verifyCustomerPassword(parsed.data.password, customer.password_hash)
+      !verifyCustomerPassword(password, customer.password_hash)
     ) {
       return NextResponse.json(
         { error: 'Invalid email or password' },

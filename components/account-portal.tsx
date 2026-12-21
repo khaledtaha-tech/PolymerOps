@@ -107,6 +107,12 @@ export function AccountPortal({ locale }: { locale: Locale }) {
         return;
       }
 
+      if (data.isAdmin) {
+        router.push(data.redirectTo || '/admin/users');
+        router.refresh();
+        return;
+      }
+
       if (nextPath === 'pricing') {
         router.push(`/${locale}/pricing`);
         return;
