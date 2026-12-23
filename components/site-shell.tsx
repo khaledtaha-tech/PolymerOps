@@ -23,7 +23,6 @@ import { copy, type Locale } from '@/lib/i18n';
 const navLinks = [
   ['services', 'services'],
   ['software', 'software'],
-  ['pricing', 'pricing'],
   ['consulting', 'consulting'],
   ['materials', 'materials'],
   ['talent', 'talent'],
@@ -364,9 +363,9 @@ export function MobileBottomNav({ locale }: { locale: Locale }) {
       icon: Layers,
     },
     {
-      href: `/${locale}/pricing`,
-      label: isRtl ? 'الأسعار' : 'Pricing',
-      icon: CreditCard,
+      href: `/${locale}/services`,
+      label: isRtl ? 'الخدمات' : 'Services',
+      icon: ShieldCheck,
     },
     {
       href: `/${locale}/account`,

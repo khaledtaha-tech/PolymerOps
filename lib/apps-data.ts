@@ -28,6 +28,7 @@ export interface ApplicationItem {
   features_ar: string[];
   tags: string[];
   image: string;
+  purchaseUrl?: string;
   isFeatured?: boolean;
   promoVideos?: PromoVideoItem[];
   // Long-form detailed explanation / tutorial video (e.g. ~16 min walkthrough)

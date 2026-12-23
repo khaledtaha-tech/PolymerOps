@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { APPLICATIONS_DATA, CATEGORIES, type ApplicationItem } from '@/lib/apps-data';
 import { ServiceCard } from '@/components/service-card';
-import { PromoVideoModal, type VideoModeTab } from '@/components/promo-video-modal';
+import { PromoVideoModal } from '@/components/promo-video-modal';
 import type { Locale } from '@/lib/i18n';
 
 interface ServicesGridProps {
@@ -24,12 +24,10 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedPromoApp, setSelectedPromoApp] = useState<ApplicationItem | null>(null);
-  const [selectedVideoTab, setSelectedVideoTab] = useState<VideoModeTab>('promo');
   const [viewMode, setViewMode] = useState<'grid' | 'slider'>('slider');
 
   const handleOpenVideoModal = useCallback(
-    (selected: ApplicationItem, initialTab: VideoModeTab = 'promo') => {
-      setSelectedVideoTab(initialTab);
+    (selected: ApplicationItem) => {
       setSelectedPromoApp(selected);
     },
     []
@@ -273,14 +271,13 @@ export function ServicesGrid({ locale, initialCategory = 'all' }: ServicesGridPr
         </div>
       )}
 
-      {/* Reusable Video Promo Modal with full 12-App Horizontal Slider support */}
+      {/* Reusable Video Promo Modal with full Horizontal Slider support */}
       <PromoVideoModal
         isOpen={!!selectedPromoApp}
         onClose={() => setSelectedPromoApp(null)}
         app={selectedPromoApp}
         locale={locale}
         allApps={APPLICATIONS_DATA}
-        initialTab={selectedVideoTab}
       />
     </div>
   );

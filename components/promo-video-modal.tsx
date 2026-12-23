@@ -13,8 +13,7 @@ import {
   ChevronRight,
   VolumeX,
   AlertCircle,
-  BookOpen,
-  Clock,
+  ShoppingCart,
   Layers,
   Calculator,
   Activity,
@@ -34,15 +33,12 @@ import {
 } from '@/lib/apps-data';
 import type { Locale } from '@/lib/i18n';
 
-export type VideoModeTab = 'promo' | 'tutorial';
-
 export interface PromoVideoModalProps {
   isOpen: boolean;
   onClose: () => void;
   app: ApplicationItem | null;
   locale: Locale;
   allApps?: ApplicationItem[];
-  initialTab?: VideoModeTab;
 }
 
 // Icon mapper matching applications catalog
@@ -69,16 +65,10 @@ export function PromoVideoModal({
   app,
   locale,
   allApps = APPLICATIONS_DATA,
-  initialTab = 'promo',
 }: PromoVideoModalProps) {
   const isRtl = locale === 'ar';
   const carouselStripRef = useRef<HTMLDivElement | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
-
-  // Track active video type: 'promo' (short ~5s ad) vs 'tutorial' (long explanation video)
-  const [videoMode, setVideoMode] = useState<VideoModeTab>(initialTab);
-  // Track apps whose local tutorial MP4 isn't uploaded yet so we show a clean fallback card
-  const [missingTutorials, setMissingTutorials] = useState<Record<string, boolean>>({});
 
   // 1. Initialize Horizontal Embla Slider for the video screens
   const [emblaRef, emblaApi] = useEmblaCarousel({
@@ -89,13 +79,6 @@ export function PromoVideoModal({
   });
 
   const [selectedIndex, setSelectedIndex] = useState(0);
-
-  // Sync mode when modal opens or initialTab changes
-  useEffect(() => {
-    if (isOpen) {
-      setVideoMode(initialTab);
-    }
-  }, [isOpen, initialTab]);
 
   // Pause all videos helper
   const pauseAllVideos = useCallback(() => {
@@ -121,7 +104,7 @@ export function PromoVideoModal({
     // Play active video and pause others
     Object.entries(videoRefs.current).forEach(([key, vid]) => {
       if (!vid) return;
-      const expectedKey = `${newIdx}-${videoMode}`;
+      const expectedKey = `${newIdx}-promo`;
       if (key === expectedKey) {
         vid.currentTime = 0;
         vid.play().catch(() => {});
@@ -129,7 +112,7 @@ export function PromoVideoModal({
         vid.pause();
       }
     });
-  }, [emblaApi, videoMode]);
+  }, [emblaApi]);
 
   useEffect(() => {
     if (!emblaApi || !isOpen) return;
@@ -140,20 +123,6 @@ export function PromoVideoModal({
       emblaApi.off('reInit', onSelect);
     };
   }, [emblaApi, onSelect, isOpen]);
-
-  // Pause other mode videos when switching between Promo and Tutorial
-  useEffect(() => {
-    if (!isOpen) return;
-    Object.entries(videoRefs.current).forEach(([key, vid]) => {
-      if (!vid) return;
-      const expectedKey = `${selectedIndex}-${videoMode}`;
-      if (key === expectedKey) {
-        vid.play().catch(() => {});
-      } else {
-        vid.pause();
-      }
-    });
-  }, [videoMode, selectedIndex, isOpen]);
 
   // When modal opens with a specific app, slide directly to its screen
   useEffect(() => {
@@ -262,7 +231,8 @@ export function PromoVideoModal({
     }
   })();
 
-  const isPromo = videoMode === 'promo';
+  const purchaseHref =
+    activeApp.purchaseUrl || `${activeApp.url.replace(/\/$/, '')}/pricing`;
 
   return (
     <div
@@ -349,64 +319,6 @@ export function PromoVideoModal({
             </div>
           </div>
 
-          {/* ════════════════════════════════════════════════════════════════════ */}
-          {/* VIDEO TYPE SWITCHER: 1. SHORT PROMO AD (5s) vs 2. FULL TUTORIAL */}
-          {/* ════════════════════════════════════════════════════════════════════ */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/75 px-4 py-2.5 sm:px-6">
-            <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:inline-flex">
-              {/* Tab 1: Promotional Short Video */}
-              <button
-                type="button"
-                onClick={() => setVideoMode('promo')}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 ${
-                  isPromo
-                    ? 'bg-gradient-to-r from-sky-600 to-sky-700 text-white shadow-md shadow-sky-600/30 border border-sky-400/50'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60'
-                }`}
-              >
-                <Play className={`size-3.5 ${isPromo ? 'fill-white text-white' : 'text-sky-400'}`} />
-                <span>{isRtl ? '1. برومو إعلاني' : '1. Promo Video'}</span>
-                <span className="rounded bg-black/30 px-1.5 py-0.5 text-[10px] font-mono">
-                  5s
-                </span>
-              </button>
-
-              {/* Tab 2: Detailed Explanation / Tutorial Video */}
-              <button
-                type="button"
-                onClick={() => setVideoMode('tutorial')}
-                className={`inline-flex items-center justify-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200 ${
-                  !isPromo
-                    ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/30 border border-amber-300'
-                    : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60'
-                }`}
-              >
-                <BookOpen className={`size-3.5 ${!isPromo ? 'text-slate-950' : 'text-amber-400'}`} />
-                <span>{isRtl ? '2. فيديو الشرح التفصيلي' : '2. Full Tutorial'}</span>
-                <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-mono ${
-                    !isPromo ? 'bg-slate-950/20 text-slate-950' : 'bg-black/40 text-amber-300'
-                  }`}
-                >
-                  {activeApp.tutorialDuration || (isRtl ? 'شرح' : 'Guide')}
-                </span>
-              </button>
-            </div>
-
-            <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-400">
-              <Clock className="size-3.5 text-slate-500" />
-              <span>
-                {isPromo
-                  ? isRtl
-                    ? 'مقطع تعريفي سريع (ثوانٍ)'
-                    : 'Quick promotional overview (seconds)'
-                  : isRtl
-                    ? 'شرح عملي مفصل لجميع الشاشات والخطوات'
-                    : 'In-depth operational walkthrough & guide'}
-              </span>
-            </span>
-          </div>
-
           {/* Video Slider Section */}
           <div className="p-3 sm:p-5 space-y-4">
             {/* ════════════════════════════════════════════════════════════════════ */}
@@ -421,104 +333,26 @@ export function PromoVideoModal({
                 <div className="flex">
                   {allApps.map((item, idx) => {
                     const isCurrent = idx === selectedIndex;
-                    const tutorialMissing = !!missingTutorials[item.id];
-                    const tutorialSrc =
-                      item.tutorialVideoUrl || `/videos/tutorials/${item.id}.mp4`;
 
                     return (
                       <div
                         key={item.id}
                         className="min-w-0 flex-[0_0_100%] relative aspect-video bg-black flex items-center justify-center select-none"
                       >
-                        {isPromo ? (
-                          /* MODE 1: SHORT 5-SEC PROMO VIDEO */
-                          <video
-                            ref={(el) => {
-                              videoRefs.current[`${idx}-promo`] = el;
-                            }}
-                            controls
-                            muted
-                            playsInline
-                            preload={isCurrent ? 'auto' : 'metadata'}
-                            poster={item.image}
-                            className="h-full w-full object-contain bg-black"
-                          >
-                            <source src={`/videos/${item.id}.mp4`} type="video/mp4" />
-                            <source src={SAMPLE_TEST_VIDEO_URL} type="video/mp4" />
-                          </video>
-                        ) : item.tutorialEmbedUrl ? (
-                          /* MODE 2A: EMBEDDED FULL TUTORIAL (YouTube / Vimeo / Drive) */
-                          <iframe
-                            src={isCurrent ? item.tutorialEmbedUrl : undefined}
-                            title={isRtl ? item.title_ar : item.title_en}
-                            className="h-full w-full border-0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        ) : !tutorialMissing ? (
-                          /* MODE 2B: LOCAL OR DIRECT MP4 TUTORIAL VIDEO */
-                          <video
-                            ref={(el) => {
-                              videoRefs.current[`${idx}-tutorial`] = el;
-                            }}
-                            controls
-                            playsInline
-                            preload="metadata"
-                            poster={item.image}
-                            onError={() =>
-                              setMissingTutorials((prev) => ({ ...prev, [item.id]: true }))
-                            }
-                            className="h-full w-full object-contain bg-black"
-                          >
-                            <source src={tutorialSrc} type="video/mp4" />
-                          </video>
-                        ) : (
-                          /* MODE 2C: CLEAN PLACEHOLDER UNTIL TUTORIAL VIDEO IS UPLOADED/LINKED */
-                          <div className="relative h-full w-full overflow-hidden flex items-center justify-center">
-                            <img
-                              src={item.image}
-                              alt={isRtl ? item.title_ar : item.title_en}
-                              className="h-full w-full object-cover opacity-25 blur-[2px]"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/70 flex flex-col items-center justify-center p-6 text-center">
-                              <div className="flex size-14 items-center justify-center rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 mb-3 shadow-lg">
-                                <BookOpen className="size-7" />
-                              </div>
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-[11px] font-bold text-amber-300 mb-2">
-                                <Clock className="size-3" />
-                                <span>
-                                  {item.tutorialDuration
-                                    ? isRtl
-                                      ? `فيديو شرح كامل (${item.tutorialDuration} دقيقة)`
-                                      : `Full Tutorial (${item.tutorialDuration})`
-                                    : isRtl
-                                      ? 'فيديو الشرح التفصيلي'
-                                      : 'Full Explanation Video'}
-                                </span>
-                              </span>
-                              <h4 className="text-sm sm:text-base font-bold text-white max-w-md">
-                                {isRtl
-                                  ? 'سيتم إضافة فيديو الشرح التفصيلي لهذا التطبيق قريباً'
-                                  : 'Detailed explanation video for this application is coming soon'}
-                              </h4>
-                              <p className="mt-1.5 text-xs text-slate-300 max-w-md">
-                                {isRtl
-                                  ? 'يمكنك الآن مشاهدة البرومو الإعلاني السريع (5 ثوانٍ) أو تشغيل التطبيق مباشرة.'
-                                  : 'In the meantime, you can watch the 5-sec promo preview or launch the live application.'}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => setVideoMode('promo')}
-                                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-md transition-colors cursor-pointer"
-                              >
-                                <Play className="size-3.5 fill-white" />
-                                <span>
-                                  {isRtl ? 'مشاهدة البرومو (5 ثوانٍ)' : 'Watch 5s Promo Video'}
-                                </span>
-                              </button>
-                            </div>
-                          </div>
-                        )}
+                        <video
+                          ref={(el) => {
+                            videoRefs.current[`${idx}-promo`] = el;
+                          }}
+                          controls
+                          muted
+                          playsInline
+                          preload={isCurrent ? 'auto' : 'metadata'}
+                          poster={item.image}
+                          className="h-full w-full object-contain bg-black"
+                        >
+                          <source src={`/videos/${item.id}.mp4`} type="video/mp4" />
+                          <source src={SAMPLE_TEST_VIDEO_URL} type="video/mp4" />
+                        </video>
                       </div>
                     );
                   })}
@@ -576,21 +410,10 @@ export function PromoVideoModal({
               </div>
 
               <div className="absolute top-3 end-3 pointer-events-none z-10 flex items-center gap-1.5">
-                {isPromo ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/80 backdrop-blur-md px-2 py-1 text-[10px] font-semibold text-amber-300 border border-amber-500/30 shadow-sm">
-                    <VolumeX className="size-3 text-amber-400" />
-                    <span>{isRtl ? 'برومو إعلاني (5 ثوانٍ)' : '5-Sec Promo Ad'}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/80 backdrop-blur-md px-2 py-1 text-[10px] font-semibold text-emerald-300 border border-emerald-500/30 shadow-sm">
-                    <BookOpen className="size-3 text-emerald-400" />
-                    <span>
-                      {isRtl
-                        ? `فيديو شرح تفصيلي${activeApp.tutorialDuration ? ` (${activeApp.tutorialDuration})` : ''}`
-                        : `Full Tutorial${activeApp.tutorialDuration ? ` (${activeApp.tutorialDuration})` : ''}`}
-                    </span>
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1 rounded-md bg-slate-950/80 backdrop-blur-md px-2 py-1 text-[10px] font-semibold text-amber-300 border border-amber-500/30 shadow-sm">
+                  <VolumeX className="size-3 text-amber-400" />
+                  <span>{isRtl ? 'عرض التطبيق (5 ثوانٍ)' : 'App Preview (5s)'}</span>
+                </span>
               </div>
             </div>
 
@@ -685,7 +508,7 @@ export function PromoVideoModal({
                             : 'bg-black/40 text-slate-400'
                         }`}
                       >
-                        {isPromo ? '5s' : item.tutorialDuration || (isRtl ? 'شرح' : 'Guide')}
+                        5s
                       </span>
                     </button>
                   );
@@ -702,13 +525,9 @@ export function PromoVideoModal({
                 <span className="text-[11px] font-medium text-amber-400/90 flex items-center gap-1">
                   <AlertCircle className="size-3" />
                   <span>
-                    {isPromo
-                      ? isRtl
-                        ? 'فيديو برومو إعلاني سريع لاستعراض واجهة التطبيق'
-                        : 'Short promotional video previewing the application UI'
-                      : isRtl
-                        ? 'فيديو شرح تفصيلي لطريقة الاستخدام والإعدادات'
-                        : 'Detailed tutorial explaining workflows & configuration'}
+                    {isRtl
+                      ? 'فيديو إعلاني سريع لاستعراض واجهة التطبيق'
+                      : 'Short promotional video previewing the application UI'}
                   </span>
                 </span>
               </div>
@@ -755,7 +574,7 @@ export function PromoVideoModal({
               </button>
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               {/* Close Button */}
               <button
                 type="button"
@@ -768,6 +587,17 @@ export function PromoVideoModal({
                 {isRtl ? 'إغلاق' : 'Close'}
               </button>
 
+              {/* Purchase App CTA (routes to the independent app's own pricing/purchase page) */}
+              <a
+                href={purchaseHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2 text-xs font-extrabold text-slate-950 shadow-md shadow-amber-500/20 transition-all hover:from-amber-400 hover:to-amber-500 active:scale-[0.98]"
+              >
+                <ShoppingCart className="size-3.5" />
+                <span>{isRtl ? 'شراء التطبيق' : 'Purchase App'}</span>
+              </a>
+
               {/* Primary Launch App CTA for the current active app */}
               <a
                 href={activeApp.url}
@@ -777,8 +607,8 @@ export function PromoVideoModal({
               >
                 <span>
                   {isRtl
-                    ? `تشغيل ${activeApp.name}`
-                    : `Launch ${activeApp.name}`}
+                    ? `افتح ${activeApp.name}`
+                    : `Open ${activeApp.name}`}
                 </span>
                 <ExternalLink className="size-3.5 ms-1" />
               </a>

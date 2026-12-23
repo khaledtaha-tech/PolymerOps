@@ -18,11 +18,11 @@ export default async function AccountPage({
     <>
       <PageHeading
         eyebrow={copy[locale].account}
-        title={isRtl ? 'حساب العميل وإدارة الاشتراك' : 'Customer Account & Billing'}
+        title={isRtl ? 'حساب المستخدم' : 'User Account'}
         description={
           isRtl
-            ? 'إدارة اشتراكك الشهري أو السنوي وتحديث وسيلة الدفع أو إلغاء التجديد.'
-            : 'Manage your monthly or annual subscription, payment methods, and renewals.'
+            ? 'تسجيل الدخول أو إنشاء حساب في منصة PolymerOps Hub.'
+            : 'Sign in or create your PolymerOps Hub account.'
         }
       />
       <section className="shell py-14">

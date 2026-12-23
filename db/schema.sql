@@ -61,3 +61,33 @@ CREATE TABLE IF NOT EXISTS paddle_webhook_events (
  payload jsonb NOT NULL,
  processed_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS registered_apps (
+ id bigserial PRIMARY KEY,
+ app_key text UNIQUE NOT NULL,
+ name text NOT NULL,
+ app_url text NOT NULL DEFAULT '',
+ webhook_url text NOT NULL DEFAULT '',
+ api_secret text NOT NULL,
+ is_active boolean NOT NULL DEFAULT true,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS gateway_payments (
+ id bigserial PRIMARY KEY,
+ app_key text NOT NULL,
+ external_user_id text NOT NULL,
+ customer_email text NOT NULL DEFAULT '',
+ plan_name text NOT NULL DEFAULT '',
+ billing_cycle text NOT NULL DEFAULT 'month' CHECK (billing_cycle IN ('month','year','one_time')),
+ amount_cents integer NOT NULL DEFAULT 0,
+ currency text NOT NULL DEFAULT 'USD',
+ paddle_transaction_id text UNIQUE,
+ paddle_subscription_id text,
+ paddle_price_id text NOT NULL DEFAULT '',
+ status text NOT NULL DEFAULT 'pending',
+ current_period_end timestamptz,
+ webhook_delivered boolean NOT NULL DEFAULT false,
+ last_webhook_status text NOT NULL DEFAULT '',
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
