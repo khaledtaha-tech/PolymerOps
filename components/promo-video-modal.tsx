@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import {
@@ -231,8 +232,7 @@ export function PromoVideoModal({
     }
   })();
 
-  const purchaseHref =
-    activeApp.purchaseUrl || `${activeApp.url.replace(/\/$/, '')}/pricing`;
+  const purchaseHref = `/${locale}/gateway/checkout?app=${activeApp.id}`;
 
   return (
     <div
@@ -587,16 +587,15 @@ export function PromoVideoModal({
                 {isRtl ? 'إغلاق' : 'Close'}
               </button>
 
-              {/* Purchase App CTA (routes to the independent app's own pricing/purchase page) */}
-              <a
+              {/* Purchase App CTA (routes to Central Payment Gateway for this app) */}
+              <Link
                 href={purchaseHref}
-                target="_blank"
-                rel="noopener noreferrer"
+                onClick={handleClose}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2 text-xs font-extrabold text-slate-950 shadow-md shadow-amber-500/20 transition-all hover:from-amber-400 hover:to-amber-500 active:scale-[0.98]"
               >
                 <ShoppingCart className="size-3.5" />
                 <span>{isRtl ? 'شراء التطبيق' : 'Purchase App'}</span>
-              </a>
+              </Link>
 
               {/* Primary Launch App CTA for the current active app */}
               <a
