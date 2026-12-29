@@ -9,9 +9,11 @@ import { ArrowUpRight, CheckCircle2, Sparkles } from 'lucide-react';
 export async function Catalog({
   locale,
   kind,
+  hideHeading = false,
 }: {
   locale: Locale;
   kind: ContentKind;
+  hideHeading?: boolean;
 }) {
   const t = copy[locale];
   const items = await getContent(kind);
@@ -48,7 +50,7 @@ export async function Catalog({
 
   return (
     <>
-      <PageHeading eyebrow={title} title={title} description={description} />
+      {!hideHeading && <PageHeading eyebrow={title} title={title} description={description} />}
 
       {/* If Services or Software, display the live Applications Grid first */}
       {(kind === 'service' || kind === 'software') && (
@@ -78,6 +80,7 @@ export async function Catalog({
             </div>
           )}
 
+          {kind === 'material' && hideHeading && <h2 className="mb-8 text-2xl font-bold text-slate-900">{isRtl ? 'المحتوى الفني للخامات' : 'Materials technical content'}</h2>}
           {items.length > 0 ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {items.map((item) => {

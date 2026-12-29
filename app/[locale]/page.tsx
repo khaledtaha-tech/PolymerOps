@@ -126,6 +126,19 @@ export default async function Home({
         </div>
       </section>
 
+      <section className="border-y border-slate-200 bg-white py-20">
+        <div className="shell grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div className="max-w-3xl">
+            <p className="eyebrow">{isRtl ? 'الخامات والخلطات' : 'MATERIALS & FORMULATION'}</p>
+            <h2 className="section-title mt-3">{isRtl ? 'قرارات أفضل تبدأ بفهم الخامات' : 'Better decisions start with the right materials'}</h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600">{isRtl ? 'استكشف عائلات الخامات والإضافات، وناقش متطلبات منتجك وتطبيقك مع فريقنا.' : 'Explore material families and additives, and discuss your product and process requirements with our team.'}</p>
+          </div>
+          <Link className="btn-primary font-bold" href={`/${locale}/materials`}>
+            {isRtl ? 'استكشف قسم الخامات' : 'Explore materials'} <span>{isRtl ? '←' : '→'}</span>
+          </Link>
+        </div>
+      </section>
+
       {/* 4. Smart Vault Security Callout */}
       <section className="bg-slate-950 py-16 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:28px_28px] opacity-10 pointer-events-none" />
