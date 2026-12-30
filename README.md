@@ -34,3 +34,9 @@ Set `NOTIFY_WEBHOOK_URL` to send a minimal new-request event (`id` and type) to 
 ## Deployment
 
 Deploy on a Node.js host with a persistent PostgreSQL database. Run schema and optional seed SQL before starting. Configure HTTPS and the environment variables on the host. A static hosting plan or PHP-only hosting will not run this application as built. Review the draft legal pages against your actual business entity and data policy before public launch.
+
+## Customer profiles and capacity
+
+Signed-in customers can edit their own plant or company profile. Existing accounts remain valid. The profile table is created on first use using the same database-schema initialization approach as billing; if the application's database user cannot create tables, an operator must apply `db/migrations/20261230_customer_profiles.sql` before using the feature. The application does not alter existing customer or subscription records during migration.
+
+Published catalog content is cached for up to 60 seconds and content changes invalidate that cache. Database connections are pooled per application instance (maximum five each), not globally; capacity planning must account for instance count and the database provider's connection limit. Customer password hashing uses asynchronous scrypt with the existing stored hash format. These changes do not establish a supported traffic capacity. Before advertising capacity, load-test realistic read, login and write workloads in a staging environment and monitor latency, errors, CPU and database connections. Configure platform-level rate limiting and bot protection for authentication and request endpoints, and use a database connection pooler where appropriate.
