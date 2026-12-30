@@ -174,13 +174,16 @@ export async function Detail({
             )}
             <Link
               className="btn-primary mt-6 w-full text-center text-xs sm:text-sm font-bold shadow-sm"
-              href={`/${locale}/request?type=${type}&subject=${encodeURIComponent(
+              href={`/${locale}/request?type=${type}${kind === 'material' ? '&intent=quote' : ''}&subject=${encodeURIComponent(
                 v.title
               )}`}
             >
-              <span>{kind === 'software' ? t.demo : t.request}</span>
+              <span>{kind === 'software' ? t.demo : kind === 'material' ? (isRtl ? 'طلب عرض سعر' : 'Request a quotation') : t.request}</span>
               <span>{isRtl ? '↖' : '↗'}</span>
             </Link>
+            {kind === 'material' && <Link className="btn-outline mt-3 w-full text-center text-xs sm:text-sm font-bold" href={`/${locale}/request?type=material&intent=technical&subject=${encodeURIComponent(v.title)}`}>
+              {isRtl ? 'استشارة فنية' : 'Technical consultation'}
+            </Link>}
           </div>
         </aside>
       </article>
