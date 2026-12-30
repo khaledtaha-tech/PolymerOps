@@ -13,7 +13,7 @@ import { signSession, verifyPassword } from '@/lib/auth';
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(1),
+  password: z.string().min(1).max(128),
 });
 
 export async function POST(req: NextRequest) {
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
     const customer = await findCustomerByEmail(email);
     if (
       !customer ||
-      !verifyCustomerPassword(password, customer.password_hash)
+      !(await verifyCustomerPassword(password, customer.password_hash))
     ) {
       return NextResponse.json(
         { error: 'Invalid email or password' },

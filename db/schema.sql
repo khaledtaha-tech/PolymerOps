@@ -37,6 +37,13 @@ CREATE TABLE IF NOT EXISTS customers (
  created_at timestamptz NOT NULL DEFAULT now(),
  updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS customer_profiles (
+ customer_id bigint PRIMARY KEY REFERENCES customers(id) ON DELETE CASCADE,
+ job_title text NOT NULL DEFAULT '', phone text NOT NULL DEFAULT '',
+ country text NOT NULL DEFAULT '', city text NOT NULL DEFAULT '',
+ sector text NOT NULL DEFAULT '', processes text NOT NULL DEFAULT '', website text NOT NULL DEFAULT '',
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS subscriptions (
  id bigserial PRIMARY KEY,
  customer_id bigint NOT NULL REFERENCES customers(id) ON DELETE CASCADE,

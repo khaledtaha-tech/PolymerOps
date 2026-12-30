@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
-import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+const scryptAsync = promisify(scrypt);
 import { findCustomerById, type CustomerRecord } from '@/lib/billing-db';
 
 export const CUSTOMER_SESSION_COOKIE = 'po_customer_session';
@@ -13,19 +15,19 @@ function getSessionSecret(): Uint8Array {
   return new TextEncoder().encode(raw);
 }
 
-export function hashCustomerPassword(password: string): string {
+export async function hashCustomerPassword(password: string): Promise<string> {
   const salt = randomBytes(16).toString('hex');
-  const derived = scryptSync(password, salt, 64).toString('hex');
+  const derived = (await scryptAsync(password, salt, 64) as Buffer).toString('hex');
   return `${salt}:${derived}`;
 }
 
-export function verifyCustomerPassword(
+export async function verifyCustomerPassword(
   password: string,
   storedHash: string
-): boolean {
+): Promise<boolean> {
   const [salt, hash] = storedHash.split(':');
-  if (!salt || !hash || !/^[a-f0-9]+$/i.test(hash)) return false;
-  const actual = scryptSync(password, salt, Buffer.from(hash, 'hex').length);
+  if (!salt || !hash || !/^[a-f0-9]{128}$/i.test(hash)) return false;
+  const actual = await scryptAsync(password, salt, 64) as Buffer;
   return timingSafeEqual(Buffer.from(hash, 'hex'), actual);
 }
 

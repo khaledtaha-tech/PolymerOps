@@ -14,6 +14,7 @@ import {
   Layers,
 } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
+import { CompanyProfileForm } from '@/components/company-profile';
 
 interface CustomerDto {
   id: number;
@@ -80,10 +81,9 @@ export function AccountPortal({ locale }: { locale: Locale }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(
-          data.error ||
-            (isRtl ? 'تعذر إتمام العملية' : 'Authentication failed')
-        );
+        setError(isRtl
+          ? (res.status === 409 ? 'يوجد حساب مسجل بهذا البريد الإلكتروني.' : res.status === 401 ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.' : res.status === 403 ? 'الحساب موقوف. يرجى التواصل مع الدعم.' : 'تعذر إتمام العملية. حاول مرة أخرى.')
+          : (data.error || 'Authentication failed'));
         return;
       }
 
@@ -213,7 +213,9 @@ export function AccountPortal({ locale }: { locale: Locale }) {
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
-                minLength={8}
+                minLength={mode === 'register' ? 8 : 1}
+                maxLength={128}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 pe-10 ps-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none"
@@ -339,6 +341,8 @@ export function AccountPortal({ locale }: { locale: Locale }) {
           </div>
         </div>
       )}
+
+      {customer && <CompanyProfileForm locale={locale} onSaved={(name, company) => setCustomer(current => current ? {...current, name, company} : current)} />}
 
       {isAdminSession && !customer && (
         <div className="flex justify-end">

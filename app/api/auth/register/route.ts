@@ -8,10 +8,10 @@ import {
 } from '@/lib/customer-auth';
 
 const registerSchema = z.object({
-  email: z.string().email(),
+  email: z.string().trim().email().max(200),
   password: z.string().min(8).max(128),
-  name: z.string().min(2).max(120),
-  company: z.string().max(120).optional().default(''),
+  name: z.string().trim().min(2).max(120),
+  company: z.string().trim().max(120).optional().default(''),
 });
 
 export async function POST(req: NextRequest) {
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
       email: parsed.data.email,
       name: parsed.data.name,
       company: parsed.data.company,
-      passwordHash: hashCustomerPassword(parsed.data.password),
+      passwordHash: await hashCustomerPassword(parsed.data.password),
     });
 
     const token = await signCustomerSession(
@@ -54,18 +54,10 @@ export async function POST(req: NextRequest) {
     });
     return res;
   } catch (error: unknown) {
-    console.error('Register error:', error);
-    const errObj = error as { code?: string; message?: string };
-    const code =
-      errObj?.code ||
-      (errObj?.message?.includes('DATABASE_URL')
-        ? 'DB_NOT_CONFIGURED'
-        : errObj?.message?.includes('SESSION_SECRET')
-          ? 'SESSION_SECRET_INVALID'
-          : 'SERVER_ERROR');
-    return NextResponse.json(
-      { error: `Unable to create account (${code})` },
-      { status: 500 }
-    );
+    if ((error as { code?: string })?.code === '23505') {
+      return NextResponse.json({ error: 'An account with this email already exists' }, { status: 409 });
+    }
+    console.error('Registration failed');
+    return NextResponse.json({ error: 'Unable to create account' }, { status: 500 });
   }
 }
