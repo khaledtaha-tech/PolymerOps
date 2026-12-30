@@ -22,6 +22,7 @@ export function MaterialRequest({ locale }: { locale: Locale }) {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [reference, setReference] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,6 +30,10 @@ export function MaterialRequest({ locale }: { locale: Locale }) {
       setError(ar ? 'يرجى اختيار ملف PDF لا يزيد عن 2 ميجابايت.' : 'Choose a PDF no larger than 2 MB.');
       return;
     }
+    if (details.trim().length < 10 || name.trim().length < 2 || !subject.trim()) {
+      setError(ar ? 'يرجى استكمال البيانات المطلوبة وكتابة تفاصيل من 10 أحرف على الأقل.' : 'Complete the required fields and enter at least 10 characters of details.'); return;
+    }
+    if (status === 'sending') return;
     setError('');
     setStatus('sending');
     const lines = [
@@ -44,7 +49,9 @@ export function MaterialRequest({ locale }: { locale: Locale }) {
     if (file) data.append('attachment', file);
     try {
       const response = await fetch('/api/requests', { method: 'POST', body: data });
-      if (!response.ok) throw new Error('Request failed');
+      if (!response.ok) { setError(response.status === 429 ? (ar ? 'وصلت إلى الحد المسموح للطلبات. حاول لاحقًا.' : 'Too many requests. Please try again later.') : (ar ? 'تعذر إرسال الطلب. راجع البيانات وحاول مجددًا.' : 'Unable to send the request. Check the details and try again.')); setStatus('error'); return; }
+      const result = await response.json();
+      setReference(String(result.id || ''));
       setStatus('success');
     } catch {
       setStatus('error');
@@ -52,7 +59,7 @@ export function MaterialRequest({ locale }: { locale: Locale }) {
   }
 
   const field = 'field mt-2';
-  if (status === 'success') return <div role="status" className="card max-w-3xl p-8 text-lg font-bold text-sky-800">{ar ? 'وصل طلبك بنجاح. سنراجع التفاصيل ونتواصل معك.' : 'Your request was received. We will review the details and contact you.'}</div>;
+  if (status === 'success') return <div role="status" className="card max-w-3xl p-8 text-lg font-bold text-sky-800">{ar ? 'وصل طلبك بنجاح. سنراجع التفاصيل ونتواصل معك.' : 'Your request was received. We will review the details and contact you.'}{reference && <p className="mt-3 text-base">{ar ? 'رقم الطلب:' : 'Request number:'} #{reference}</p>}</div>;
   return <form onSubmit={submit} className="card max-w-3xl space-y-7 p-6 md:p-10">
     <div><h2 className="text-2xl font-bold text-slate-900">{ar ? 'طلب خامات أو استشارة فنية' : 'Material quotation or technical consultation'}</h2><p className="mt-2 text-sm leading-relaxed text-slate-600">{ar ? 'اختر نوع الطلب وأضف المعلومات المتاحة لديك.' : 'Choose the request type and share the information available to you.'}</p></div>
     <fieldset><legend className="text-sm font-semibold text-slate-700">{ar ? 'نوع الطلب' : 'Request type'}</legend><div className="mt-3 flex flex-wrap gap-4">{(['quote', 'technical'] as const).map(value => <label key={value} className="flex items-center gap-2 text-sm"><input type="radio" name="intent" checked={intent === value} onChange={() => setIntent(value)} />{value === 'quote' ? (ar ? 'طلب عرض سعر' : 'Request a quotation') : (ar ? 'استشارة فنية' : 'Technical consultation')}</label>)}</div></fieldset>
